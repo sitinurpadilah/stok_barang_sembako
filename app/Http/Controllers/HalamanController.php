@@ -2,9 +2,189 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Barang;
+use App\Models\Category;
+use App\Models\Supplier;
+use App\Models\Transaksi;
 use Illuminate\Http\Request;
 
 class HalamanController extends Controller
 {
-    //
+    public function index()
+    {
+        if (!session()->has('logged_in') || session('logged_in') !== true) {
+            return redirect('/login');
+        }
+
+        if (session('role') === 'staff') {
+            return redirect('/staff-dashboard');
+        }
+
+        $totalProducts = Barang::count();
+        $totalCategories = Category::count();
+        $totalSuppliers = Supplier::count();
+        $stockInToday = Transaksi::where('jenis_transaksi', 'masuk')->whereDate('tanggal', today())->sum('jumlah');
+        $stockOutToday = Transaksi::where('jenis_transaksi', 'keluar')->whereDate('tanggal', today())->sum('jumlah');
+        $lowStockAlert = Barang::where('stok', '<=', 10)->count();
+        $topCategories = Category::withCount('barangs')->orderBy('barangs_count', 'desc')->take(5)->get();
+        $latestBarangs = Barang::latest()->take(5)->get();
+        $recentTransaksis = Transaksi::with('barang')->latest()->take(5)->take(5)->get();
+
+        $stockMovementLabels = [];
+        $stockInData = [];
+        $stockOutData = [];
+
+        for ($days = 6; $days >= 0; $days--) {
+            $date = today()->subDays($days);
+            $stockMovementLabels[] = $date->format('d M');
+            $stockInData[] = Transaksi::where('jenis_transaksi', 'masuk')->whereDate('tanggal', $date)->sum('jumlah');
+            $stockOutData[] = Transaksi::where('jenis_transaksi', 'keluar')->whereDate('tanggal', $date)->sum('jumlah');
+        }
+
+        $categoryLabels = $topCategories->pluck('nama');
+        $categoryCounts = $topCategories->pluck('barangs_count');
+
+        return view('dashboard', compact(
+            'totalProducts',
+            'totalCategories',
+            'totalSuppliers',
+            'stockInToday',
+            'stockOutToday',
+            'lowStockAlert',
+            'topCategories',
+            'latestBarangs',
+            'recentTransaksis',
+            'stockMovementLabels',
+            'stockInData',
+            'stockOutData',
+            'categoryLabels',
+            'categoryCounts'
+        ));
+    }
+
+    public function staffDashboard()
+    {
+        if (!session()->has('logged_in') || session('logged_in') !== true) {
+            return redirect('/login');
+        }
+
+        if (session('role') !== 'staff') {
+            return redirect('/dashboard');
+        }
+
+        return view('staff');
+    }
+
+    public function products()
+    {
+        if (!session()->has('logged_in') || session('logged_in') !== true) {
+            return redirect('/login');
+        }
+
+        $barangs = Barang::all();
+        $totalSkus = $barangs->count();
+        $lowStockAlerts = $barangs->where('stok', '<=', 10)->count();
+        $outOfStock = $barangs->where('stok', 0)->count();
+        $inventoryValue = $barangs->sum(function ($item) {
+            return $item->harga * $item->stok;
+        });
+
+        return view('products', compact('barangs', 'totalSkus', 'lowStockAlerts', 'outOfStock', 'inventoryValue'));
+    }
+
+    public function categories()
+    {
+        return redirect()->route('categories.index');
+    }
+
+    public function suppliers()
+    {
+        return redirect()->route('suppliers.index');
+    }
+
+    public function stock()
+    {
+        return redirect()->route('transaksi.index');
+    }
+
+    public function reports()
+    {
+        if (!session()->has('logged_in') || session('logged_in') !== true) {
+            return redirect('/login');
+        }
+
+        $inventoryValue = Barang::all()->sum(function ($item) {
+            return $item->harga * $item->stok;
+        });
+        $lowStockItems = Barang::where('stok', '<=', 10)->count();
+        $stockMovementsToday = Transaksi::whereDate('tanggal', today())->count();
+        $lastInventoryReport = now()->subDays(3);
+        $lastMovementReport = now()->subDays(1);
+
+        return view('reports', compact('inventoryValue', 'lowStockItems', 'stockMovementsToday', 'lastInventoryReport', 'lastMovementReport'));
+    }
+
+    public function users()
+    {
+        if (!session()->has('logged_in') || session('logged_in') !== true) {
+            return redirect('/login');
+        }
+
+        return view('users');
+    }
+
+    public function login()
+    {
+        if (session()->has('logged_in') && session('logged_in') === true) {
+            if (session('role') === 'staff') {
+                return redirect('/staff-dashboard');
+            }
+            return redirect('/dashboard');
+        }
+
+        return view('login');
+    }
+
+    public function authenticate(Request $request)
+    {
+        $request->validate([
+            'identity' => 'required|string',
+            'password' => 'required|string',
+            'role' => 'required|string',
+        ]);
+
+        $identity = trim($request->input('identity'));
+        $password = $request->input('password');
+        $role = $request->input('role');
+
+        if ($role === 'staff' && $identity === 'staff' && $password === 'staff123') {
+            session([
+                'logged_in' => true,
+                'role' => 'staff',
+                'user' => 'staff',
+            ]);
+
+            return redirect('/staff-dashboard');
+        }
+
+        if ($role === 'admin' && $identity === 'admin' && $password === 'admin123') {
+            session([
+                'logged_in' => true,
+                'role' => 'admin',
+                'user' => 'admin',
+            ]);
+
+            return redirect('/dashboard');
+        }
+
+        return back()->withInput()->with('error', 'Email atau password salah. Gunakan admin / admin123 atau staff / staff123 untuk login.');
+    }
+
+    public function logout()
+    {
+        session()->flush();
+
+        return redirect('/login');
+    }
 }
+

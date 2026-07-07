@@ -1,10 +1,28 @@
 <?php
+use App\Http\Controllers\HalamanController;
+use App\Http\Controllers\BarangController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\TransaksiController;
+use Illuminate\Support\Facades\Route;
 
-use Illuminate\Support\Facades\Route; 
+Route::resource('barang', BarangController::class);
+Route::resource('categories', CategoryController::class)->except(['show']);
+Route::resource('suppliers', SupplierController::class)->except(['show']);
+Route::resource('transaksi', TransaksiController::class)->only(['index', 'create', 'store']);
+Route::get('/stock', [TransaksiController::class, 'index']);
+
 Route::get('/', function () {
-     return view('welcome'); 
-     }); 
-     
-Route::get('/halaman', function () {
-     return view('halaman'); 
-     }); 
+    return redirect('/login');
+});
+
+Route::get('/login', [HalamanController::class, 'login']);
+Route::post('/login', [HalamanController::class, 'authenticate']);
+Route::get('/logout', [HalamanController::class, 'logout']);
+Route::get('/dashboard', [HalamanController::class, 'index']);
+Route::get('/staff-dashboard', [HalamanController::class, 'staffDashboard']);
+Route::get('/products', [HalamanController::class, 'products']);
+Route::get('/reports', [HalamanController::class, 'reports']);
+Route::get('/users', [HalamanController::class, 'users']);
+Route::get('/halaman', [HalamanController::class, 'index']);
+ 
