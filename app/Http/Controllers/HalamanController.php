@@ -7,7 +7,9 @@ use App\Models\Category;
 use App\Models\Supplier;
 use App\Models\Transaksi;
 use Illuminate\Http\Request;
-
+use App\Exports\TransaksiExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 class HalamanController extends Controller
 {
     public function index()
@@ -107,7 +109,7 @@ class HalamanController extends Controller
         return redirect()->route('transaksi.index');
     }
 
-    public function reports()
+    public function reports(Request $request)
     {
         if (!session()->has('logged_in') || session('logged_in') !== true) {
             return redirect('/login');
@@ -121,9 +123,117 @@ class HalamanController extends Controller
         $lastInventoryReport = now()->subDays(3);
         $lastMovementReport = now()->subDays(1);
 
-        return view('reports', compact('inventoryValue', 'lowStockItems', 'stockMovementsToday', 'lastInventoryReport', 'lastMovementReport'));
+        $query = Transaksi::with('barang')->latest();
+
+        if ($request->filled('tanggal_awal')) {
+        $query->whereDate('tanggal', '>=', $request->tanggal_awal);
+        }
+
+        if ($request->filled('tanggal_akhir')) {
+            $query->whereDate('tanggal', '<=', $request->tanggal_akhir);
+        }
+
+        $transaksis = $query->get();
+
+        return view('reports', compact(
+            'inventoryValue',
+            'lowStockItems',
+            'stockMovementsToday',
+            'lastInventoryReport',
+            'lastMovementReport',
+            'transaksis'
+        ));
     }
 
+    public function exportCsv(Request $request)
+{
+    if (!session()->has('logged_in') || session('logged_in') !== true) {
+        return redirect('/login');
+    }
+
+    $query = Transaksi::with('barang')->latest();
+
+    if ($request->filled('tanggal_awal')) {
+        $query->whereDate('tanggal', '>=', $request->tanggal_awal);
+    }
+
+    if ($request->filled('tanggal_akhir')) {
+        $query->whereDate('tanggal', '<=', $request->tanggal_akhir);
+    }
+
+    $transaksis = $query->get();
+
+    $filename = 'laporan_transaksi_' . date('Ymd_His') . '.csv';
+
+    $headers = [
+        'Content-Type' => 'text/csv; charset=UTF-8',
+        'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+    ];
+
+    return response()->stream(function () use ($transaksis) {
+
+        $file = fopen('php://output', 'w');
+
+        // Supaya Excel membaca UTF-8 dengan benar
+        fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+
+        // Header
+        fputcsv($file, [
+            'No',
+            'Tanggal',
+            'Nama Barang',
+            'Jenis Transaksi',
+            'Jumlah',
+            'Keterangan'
+        ]);
+
+        $no = 1;
+
+        foreach ($transaksis as $transaksi) {
+
+            fputcsv($file, [
+                $no++,
+                $transaksi->tanggal->format('d-m-Y'),
+                $transaksi->barang->nama,
+                ucfirst($transaksi->jenis_transaksi),
+                $transaksi->jumlah,
+                $transaksi->keterangan ?? '-'
+            ]);
+
+        }
+
+        fclose($file);
+
+    }, 200, $headers);
+}
+
+    public function exportExcel(Request $request)
+    {
+        return Excel::download(
+            new TransaksiExport($request),
+            'laporan_transaksi.xlsx'
+        );
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $query = Transaksi::with('barang')->latest();
+
+        if ($request->filled('tanggal_awal')) {
+            $query->whereDate('tanggal', '>=', $request->tanggal_awal);
+        }
+
+        if ($request->filled('tanggal_akhir')) {
+            $query->whereDate('tanggal', '<=', $request->tanggal_akhir);
+        }
+
+        $transaksis = $query->get();
+
+        $pdf = Pdf::loadView('pdf.report', compact('transaksis'))
+                ->setPaper('A4', 'landscape');
+
+        return $pdf->download('laporan_transaksi.pdf');
+    }
     public function users()
     {
         if (!session()->has('logged_in') || session('logged_in') !== true) {
@@ -165,6 +275,16 @@ class HalamanController extends Controller
             ]);
 
             return redirect('/staff-dashboard');
+        }
+
+        if ($role === 'admin' && $identity === 'dimas' && $password === 'dimas123') {
+            session([
+                'logged_in' => true,
+                'role' => 'admin',
+                'user' => 'dimas',
+            ]);
+
+            return redirect('/dashboard');
         }
 
         if ($role === 'admin' && $identity === 'admin' && $password === 'admin123') {
