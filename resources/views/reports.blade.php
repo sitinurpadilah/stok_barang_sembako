@@ -105,21 +105,21 @@ document.addEventListener('click', function(e) {
                 id="exportMenu"
                 class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white shadow-xl border border-slate-200 overflow-hidden z-50">
 
-                <a href="{{ url('/reports/export/excel?tanggal_awal='.request('tanggal_awal').'&tanggal_akhir='.request('tanggal_akhir')) }}"
+                <a href="{{ url('/reports/export/excel') . '?' . http_build_query(request()->only(['tanggal_awal', 'tanggal_akhir', 'category_id', 'supplier_id', 'stock_status'])) }}"
                     class="flex items-center gap-3 px-4 py-3 hover:bg-emerald-50 transition">
 
                     <span class="material-symbols-outlined text-green-600">table_view</span>
                     Export Excel
                 </a>
 
-                <a href="{{ url('/reports/export/csv?tanggal_awal='.request('tanggal_awal').'&tanggal_akhir='.request('tanggal_akhir')) }}"
+                <a href="{{ url('/reports/export/csv') . '?' . http_build_query(request()->only(['tanggal_awal', 'tanggal_akhir', 'category_id', 'supplier_id', 'stock_status'])) }}"
                     class="flex items-center gap-3 px-4 py-3 hover:bg-slate-100 transition">
 
                     <span class="material-symbols-outlined text-blue-600">description</span>
                     Export CSV
                 </a>
 
-                <a href="{{ url('/reports/export/pdf?tanggal_awal='.request('tanggal_awal').'&tanggal_akhir='.request('tanggal_akhir')) }}"
+                <a href="{{ url('/reports/export/pdf') . '?' . http_build_query(request()->only(['tanggal_awal', 'tanggal_akhir', 'category_id', 'supplier_id', 'stock_status'])) }}"
                     class="flex items-center gap-3 px-4 py-3 hover:bg-red-50 transition">
 
                     <span class="material-symbols-outlined text-red-600">picture_as_pdf</span>
@@ -146,48 +146,104 @@ document.addEventListener('click', function(e) {
 
 
             <div class="bento-card p-6">
-                <form method="GET" action="{{ url('/reports') }}" class="flex flex-wrap gap-4 items-end">
+                <form method="GET" action="{{ url('/reports') }}" class="grid gap-4 lg:grid-cols-3 items-end">
 
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-2">
-                            Tanggal Awal
-                        </label>
-
-                        <input
-                            type="date"
-                            name="tanggal_awal"
-                            value="{{ request('tanggal_awal') }}"
-                            class="rounded-xl border-slate-300">
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Tanggal Awal</label>
+                        <input type="date" name="tanggal_awal" value="{{ request('tanggal_awal') }}" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-2">
-                            Tanggal Akhir
-                        </label>
-
-                        <input
-                            type="date"
-                            name="tanggal_akhir"
-                            value="{{ request('tanggal_akhir') }}"
-                            class="rounded-xl border-slate-300">
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Tanggal Akhir</label>
+                        <input type="date" name="tanggal_akhir" value="{{ request('tanggal_akhir') }}" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
                     </div>
 
-                    <button
-                        type="submit"
-                        class="bg-emerald-600 text-white px-5 py-2 rounded-xl hover:bg-emerald-700">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Kategori</label>
+                        <select name="category_id" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-700">
+                            <option value="">Semua Kategori</option>
+                            @foreach($categories as $category)
+                                <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>{{ $category->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                        Filter
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Supplier</label>
+                        <select name="supplier_id" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-700">
+                            <option value="">Semua Supplier</option>
+                            @foreach($suppliers as $supplier)
+                                <option value="{{ $supplier->id }}" {{ request('supplier_id') == $supplier->id ? 'selected' : '' }}>{{ $supplier->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                    </button>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Status Stok</label>
+                        <select name="stock_status" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-700">
+                            <option value="">Semua Status Stok</option>
+                            <option value="in_stock" {{ request('stock_status') === 'in_stock' ? 'selected' : '' }}>Tersedia</option>
+                            <option value="out_of_stock" {{ request('stock_status') === 'out_of_stock' ? 'selected' : '' }}>Habis</option>
+                            <option value="low_stock" {{ request('stock_status') === 'low_stock' ? 'selected' : '' }}>Stok Rendah</option>
+                        </select>
+                    </div>
 
-                    <a
-                        href="{{ url('/reports') }}"
-                        class="bg-slate-300 px-5 py-2 rounded-xl">
-
-                        Reset
-                    </a>
-
+                    <div class="lg:col-span-3 flex flex-wrap items-center gap-3">
+                        <button type="submit" class="rounded-2xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-700 transition">Terapkan Filter</button>
+                        <a href="{{ url('/reports') }}" class="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Reset Filter</a>
+                        <p class="text-sm text-slate-500">Filter kategori, supplier, dan status stok bekerja bersama.</p>
+                    </div>
                 </form>
+            </div>
+
+            <div class="bento-card p-6 overflow-x-auto">
+                <div class="mb-4 flex items-center justify-between gap-4 flex-wrap">
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-900">Daftar Produk</h2>
+                        <p class="text-sm text-slate-500">Hasil filter produk inventaris.</p>
+                    </div>
+                    <div class="rounded-2xl bg-slate-50 px-4 py-2 text-sm text-slate-600">
+                        Menampilkan {{ $products->count() }} produk
+                    </div>
+                </div>
+                <table class="min-w-full text-left divide-y divide-slate-200">
+                    <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-[0.18em]">
+                        <tr>
+                            <th class="px-6 py-4">Kode Produk</th>
+                            <th class="px-6 py-4">Nama</th>
+                            <th class="px-6 py-4">Kategori</th>
+                            <th class="px-6 py-4">Supplier</th>
+                            <th class="px-6 py-4">Harga</th>
+                            <th class="px-6 py-4">Stok</th>
+                            <th class="px-6 py-4">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white">
+                        @forelse($products as $product)
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-4 font-medium text-slate-800">{{ $product->kode_barang }}</td>
+                                <td class="px-6 py-4 text-slate-900">{{ $product->nama }}</td>
+                                <td class="px-6 py-4 text-slate-700">{{ $product->category?->nama ?? 'Tidak Berkategori' }}</td>
+                                <td class="px-6 py-4 text-slate-700">{{ $product->supplier?->nama ?? 'Tidak Diketahui' }}</td>
+                                <td class="px-6 py-4 text-slate-900">Rp {{ number_format($product->harga, 0, ',', '.') }}</td>
+                                <td class="px-6 py-4 text-slate-900">{{ $product->stok }}</td>
+                                <td class="px-6 py-4">
+                                    @if($product->stok == 0)
+                                        <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">Habis</span>
+                                    @elseif($product->stok <= 10)
+                                        <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">Stok Rendah</span>
+                                    @else
+                                        <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">Tersedia</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="px-6 py-10 text-center text-slate-500">Tidak ada produk untuk kriteria filter ini.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
 
             <div class="bento-card p-6 overflow-x-auto">
@@ -242,4 +298,8 @@ document.addEventListener('click', function(e) {
             @endforelse
         </tbody>
     </table>
-</div>`
+</div>
+</div>
+</main>
+</body>
+</html>`

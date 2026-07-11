@@ -24,7 +24,7 @@
                 </div>
                 <div>
                     <h1 class="text-xl font-semibold">FreshStock</h1>
-                    <p class="text-sm text-slate-500">Inventory Pro</p>
+                    <p class="text-sm text-slate-500">inventory Pro</p>
                 </div>
             </div>
             <nav class="flex flex-col gap-2">
@@ -46,7 +46,7 @@
                 </a>
                 <!-- Stock In/Out intentionally removed for admin menu (handled by staff) -->
                 <a href="{{ url('/reports') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700">
-                    <span class="material-symbols-outlined">assessment</span>
+                    <span class="material-symbols-outlined">bar_chart</span>
                     Reports
                 </a>
                 <a href="{{ url('/users') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700">
@@ -210,13 +210,13 @@
                 labels,
                 datasets: [
                     {
-                        label: 'Stock In',
+                        label: 'Stock masuk',
                         data: stockInData,
                         backgroundColor: '#22c55e',
                         borderRadius: 12,
                     },
                     {
-                        label: 'Stock Out',
+                        label: 'Stock keluar',
                         data: stockOutData,
                         backgroundColor: '#ef4444',
                         borderRadius: 12,

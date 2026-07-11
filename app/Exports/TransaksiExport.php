@@ -38,6 +38,34 @@ class TransaksiExport implements FromCollection, WithHeadings, WithMapping, Shou
             $query->whereDate('tanggal', '<=', $this->request->tanggal_akhir);
         }
 
+        if ($this->request->filled('category_id')) {
+            $query->whereHas('barang', function ($q) {
+                $q->where('category_id', $this->request->category_id);
+            });
+        }
+
+        if ($this->request->filled('supplier_id')) {
+            $query->whereHas('barang', function ($q) {
+                $q->where('supplier_id', $this->request->supplier_id);
+            });
+        }
+
+        if ($this->request->filled('stock_status')) {
+            $query->whereHas('barang', function ($q) {
+                switch ($this->request->stock_status) {
+                    case 'in_stock':
+                        $q->where('stok', '>', 0);
+                        break;
+                    case 'out_of_stock':
+                        $q->where('stok', 0);
+                        break;
+                    case 'low_stock':
+                        $q->where('stok', '>', 0)->where('stok', '<=', 10);
+                        break;
+                }
+            });
+        }
+
         return $query->get();
     }
 

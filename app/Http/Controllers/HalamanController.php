@@ -93,21 +93,65 @@ class HalamanController extends Controller
         ));
     }
 
-    public function products()
+    public function products(Request $request)
     {
         if (!session()->has('logged_in') || session('logged_in') !== true) {
             return redirect('/login');
         }
 
-        $barangs = Barang::all();
-        $totalSkus = $barangs->count();
+        $categories = Category::where('status', 'active')->orderBy('nama')->get();
+        $suppliers = Supplier::where('status', 'active')->orderBy('nama')->get();
+
+        $query = Barang::with(['category', 'supplier']);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($sub) use ($search) {
+                $sub->where('nama', 'like', "%{$search}%")
+                    ->orWhere('kode_barang', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        if ($request->filled('supplier_id')) {
+            $query->where('supplier_id', $request->supplier_id);
+        }
+
+        if ($request->filled('stock_status')) {
+            switch ($request->stock_status) {
+                case 'in_stock':
+                    $query->where('stok', '>', 0);
+                    break;
+                case 'out_of_stock':
+                    $query->where('stok', 0);
+                    break;
+                case 'low_stock':
+                    $query->where('stok', '>', 0)->where('stok', '<=', 10);
+                    break;
+            }
+        }
+
+        $barangs = $query->orderBy('category_id')->orderBy('nama')->get();
+
+        $totalSkus = Barang::count();
         $lowStockAlerts = Barang::where('stok', '<=', 10)->count();
         $outOfStock = Barang::where('stok', 0)->count();
-        $inventoryValue = $barangs->sum(function ($item) {
+        $inventoryValue = Barang::all()->sum(function ($item) {
             return $item->harga * $item->stok;
         });
 
-        return view('products', compact('barangs', 'totalSkus', 'lowStockAlerts', 'outOfStock', 'inventoryValue'));
+        return view('products', compact(
+            'barangs',
+            'categories',
+            'suppliers',
+            'totalSkus',
+            'lowStockAlerts',
+            'outOfStock',
+            'inventoryValue'
+        ));
     }
 
     public function categories()
@@ -159,6 +203,35 @@ class HalamanController extends Controller
         $lastInventoryReport = now()->subDays(3);
         $lastMovementReport = now()->subDays(1);
 
+        $categories = Category::where('status', 'active')->orderBy('nama')->get();
+        $suppliers = Supplier::where('status', 'active')->orderBy('nama')->get();
+
+        $productQuery = Barang::with(['category', 'supplier'])->latest();
+
+        if ($request->filled('category_id')) {
+            $productQuery->where('category_id', $request->category_id);
+        }
+
+        if ($request->filled('supplier_id')) {
+            $productQuery->where('supplier_id', $request->supplier_id);
+        }
+
+        if ($request->filled('stock_status')) {
+            switch ($request->stock_status) {
+                case 'in_stock':
+                    $productQuery->where('stok', '>', 0);
+                    break;
+                case 'out_of_stock':
+                    $productQuery->where('stok', 0);
+                    break;
+                case 'low_stock':
+                    $productQuery->where('stok', '>', 0)->where('stok', '<=', 10);
+                    break;
+            }
+        }
+
+        $products = $productQuery->get();
+
         $query = Transaksi::with('barang')->latest();
 
         if ($request->filled('tanggal_awal')) {
@@ -177,6 +250,9 @@ class HalamanController extends Controller
             'stockMovementsToday',
             'lastInventoryReport',
             'lastMovementReport',
+            'categories',
+            'suppliers',
+            'products',
             'transaksis'
         ));
     }
@@ -195,6 +271,34 @@ class HalamanController extends Controller
 
     if ($request->filled('tanggal_akhir')) {
         $query->whereDate('tanggal', '<=', $request->tanggal_akhir);
+    }
+
+    if ($request->filled('category_id')) {
+        $query->whereHas('barang', function ($q) use ($request) {
+            $q->where('category_id', $request->category_id);
+        });
+    }
+
+    if ($request->filled('supplier_id')) {
+        $query->whereHas('barang', function ($q) use ($request) {
+            $q->where('supplier_id', $request->supplier_id);
+        });
+    }
+
+    if ($request->filled('stock_status')) {
+        $query->whereHas('barang', function ($q) use ($request) {
+            switch ($request->stock_status) {
+                case 'in_stock':
+                    $q->where('stok', '>', 0);
+                    break;
+                case 'out_of_stock':
+                    $q->where('stok', 0);
+                    break;
+                case 'low_stock':
+                    $q->where('stok', '>', 0)->where('stok', '<=', 10);
+                    break;
+            }
+        });
     }
 
     $transaksis = $query->get();
@@ -261,6 +365,34 @@ class HalamanController extends Controller
 
         if ($request->filled('tanggal_akhir')) {
             $query->whereDate('tanggal', '<=', $request->tanggal_akhir);
+        }
+
+        if ($request->filled('category_id')) {
+            $query->whereHas('barang', function ($q) use ($request) {
+                $q->where('category_id', $request->category_id);
+            });
+        }
+
+        if ($request->filled('supplier_id')) {
+            $query->whereHas('barang', function ($q) use ($request) {
+                $q->where('supplier_id', $request->supplier_id);
+            });
+        }
+
+        if ($request->filled('stock_status')) {
+            $query->whereHas('barang', function ($q) use ($request) {
+                switch ($request->stock_status) {
+                    case 'in_stock':
+                        $q->where('stok', '>', 0);
+                        break;
+                    case 'out_of_stock':
+                        $q->where('stok', 0);
+                        break;
+                    case 'low_stock':
+                        $q->where('stok', '>', 0)->where('stok', '<=', 10);
+                        break;
+                }
+            });
         }
 
         $transaksis = $query->get();
