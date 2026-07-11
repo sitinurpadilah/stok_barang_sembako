@@ -155,8 +155,15 @@
                     <div class="relative group">
                         <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">lock</span>
                         <input id="password" name="password" type="password" placeholder="admin123" value="{{ old('password', 'admin123') }}" class="w-full pl-12 pr-12 py-3 bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary/20 focus:bg-white transition-all text-body-base font-body-base text-on-surface placeholder:text-outline/60" />
-                        <button class="absolute right-4 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface-variant" type="button">
-                            <span class="material-symbols-outlined text-[20px]">visibility</span>
+                        <button
+                            type="button"
+                            onclick="togglePassword()"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface-variant">
+
+                            <span id="eyeIcon" class="material-symbols-outlined text-[20px]">
+                                visibility
+                            </span>
+
                         </button>
                     </div>
                 </div>
@@ -273,6 +280,23 @@
             if (blur1) blur1.style.transform = `translate(${x * 30}px, ${y * 30}px)`;
             if (blur2) blur2.style.transform = `translate(${x * -30}px, ${y * -30}px)`;
         });
+    </script>
+
+    <script>
+    function togglePassword() {
+
+        const password = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+
+        if (password.type === 'password') {
+            password.type = 'text';
+            eyeIcon.innerHTML = 'visibility_off';
+        } else {
+            password.type = 'password';
+            eyeIcon.innerHTML = 'visibility';
+        }
+
+    }
     </script>
 </body>
 </html>

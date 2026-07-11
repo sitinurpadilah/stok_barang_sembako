@@ -13,6 +13,22 @@
         .bento-card { background: #ffffff; border-radius: 1rem; box-shadow: 0px 10px 24px rgba(15, 23, 42, 0.08); }
     </style>
 </head>
+
+<script>
+function toggleExportMenu() {
+    document.getElementById('exportMenu').classList.toggle('hidden');
+}
+
+document.addEventListener('click', function(e) {
+    const button = document.getElementById('exportButton');
+    const menu = document.getElementById('exportMenu');
+
+    if (!button.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.add('hidden');
+    }
+});
+</script>
+
 <body class="flex min-h-screen">
     <aside class="fixed left-0 top-0 h-full w-[260px] bg-white shadow-sm flex flex-col py-6 px-4 gap-4">
         <div class="flex items-center gap-3 mb-8">
@@ -71,11 +87,47 @@
                 <h1 class="text-3xl font-bold text-slate-900">Reports</h1>
                 <p class="mt-2 text-slate-500">Overview of inventory, sales, and stock movement metrics.</p>
             </div>
-            <button class="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3 text-white font-semibold hover:bg-emerald-700 transition">
-                <span class="material-symbols-outlined">download</span>
-                Download Report
-            </button>
-        </header>
+
+            <div class="relative inline-block text-left">
+                <button
+                    type="button"
+                    id="exportButton"
+                    onclick="toggleExportMenu()"
+                    class="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3 text-white font-semibold hover:bg-emerald-700 transition">
+
+                    <span class="material-symbols-outlined">download</span>
+                    Export
+                    <span class="material-symbols-outlined text-base">expand_more</span>
+
+                </button>
+
+            <div
+                id="exportMenu"
+                class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white shadow-xl border border-slate-200 overflow-hidden z-50">
+
+                <a href="{{ url('/reports/export/excel?tanggal_awal='.request('tanggal_awal').'&tanggal_akhir='.request('tanggal_akhir')) }}"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-emerald-50 transition">
+
+                    <span class="material-symbols-outlined text-green-600">table_view</span>
+                    Export Excel
+                </a>
+
+                <a href="{{ url('/reports/export/csv?tanggal_awal='.request('tanggal_awal').'&tanggal_akhir='.request('tanggal_akhir')) }}"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-slate-100 transition">
+
+                    <span class="material-symbols-outlined text-blue-600">description</span>
+                    Export CSV
+                </a>
+
+                <a href="{{ url('/reports/export/pdf?tanggal_awal='.request('tanggal_awal').'&tanggal_akhir='.request('tanggal_akhir')) }}"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-red-50 transition">
+
+                    <span class="material-symbols-outlined text-red-600">picture_as_pdf</span>
+                    Export PDF
+                </a>
+            </div>
+        </div>
+    </header>
         <div class="p-8 space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="bento-card p-5">
@@ -91,33 +143,103 @@
                     <h2 class="mt-4 text-3xl font-bold text-slate-900">{{ $lowStockItems }}</h2>
                 </div>
             </div>
-            <div class="bento-card p-6 overflow-x-auto">
-                <table class="min-w-full text-left divide-y divide-slate-200">
-                    <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-[0.18em]">
-                        <tr>
-                            <th class="px-6 py-4">Report Name</th>
-                            <th class="px-6 py-4">Period</th>
-                            <th class="px-6 py-4">Generated</th>
-                            <th class="px-6 py-4 text-right">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white">
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-6 py-4 font-semibold text-slate-900">Weekly Inventory</td>
-                            <td class="px-6 py-4 text-slate-500">{{ $lastInventoryReport->format('d M Y') }}</td>
-                            <td class="px-6 py-4 text-slate-900">{{ $lastInventoryReport->diffForHumans() }}</td>
-                            <td class="px-6 py-4 text-right"><span class="rounded-full bg-emerald-100 px-3 py-1 text-emerald-700 text-xs">Ready</span></td>
-                        </tr>
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-6 py-4 font-semibold text-slate-900">Stock Movement</td>
-                            <td class="px-6 py-4 text-slate-500">{{ $lastMovementReport->format('M Y') }}</td>
-                            <td class="px-6 py-4 text-slate-900">{{ $lastMovementReport->diffForHumans() }}</td>
-                            <td class="px-6 py-4 text-right"><span class="rounded-full bg-slate-100 px-3 py-1 text-slate-700 text-xs">Pending</span></td>
-                        </tr>
-                    </tbody>
-                </table>
+
+
+            <div class="bento-card p-6">
+                <form method="GET" action="{{ url('/reports') }}" class="flex flex-wrap gap-4 items-end">
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Tanggal Awal
+                        </label>
+
+                        <input
+                            type="date"
+                            name="tanggal_awal"
+                            value="{{ request('tanggal_awal') }}"
+                            class="rounded-xl border-slate-300">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Tanggal Akhir
+                        </label>
+
+                        <input
+                            type="date"
+                            name="tanggal_akhir"
+                            value="{{ request('tanggal_akhir') }}"
+                            class="rounded-xl border-slate-300">
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="bg-emerald-600 text-white px-5 py-2 rounded-xl hover:bg-emerald-700">
+
+                        Filter
+
+                    </button>
+
+                    <a
+                        href="{{ url('/reports') }}"
+                        class="bg-slate-300 px-5 py-2 rounded-xl">
+
+                        Reset
+                    </a>
+
+                </form>
             </div>
-        </div>
-    </main>
-</body>
-</html>
+
+            <div class="bento-card p-6 overflow-x-auto">
+    <table class="min-w-full text-left divide-y divide-slate-200">
+        <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-[0.18em]">
+            <tr>
+                <th class="px-6 py-4">Tanggal</th>
+                <th class="px-6 py-4">Barang</th>
+                <th class="px-6 py-4">Jenis</th>
+                <th class="px-6 py-4">Jumlah</th>
+                <th class="px-6 py-4">Keterangan</th>
+            </tr>
+        </thead>
+
+        <tbody class="bg-white">
+            @forelse($transaksis as $transaksi)
+                <tr class="hover:bg-slate-50">
+                    <td class="px-6 py-4">
+                        {{ $transaksi->tanggal->format('d M Y') }}
+                    </td>
+
+                    <td class="px-6 py-4">
+                        {{ $transaksi->barang->nama }}
+                    </td>
+
+                    <td class="px-6 py-4">
+                        @if($transaksi->jenis_transaksi == 'masuk')
+                            <span class="text-green-600 font-semibold">
+                                Barang Masuk
+                            </span>
+                        @else
+                            <span class="text-red-600 font-semibold">
+                                Barang Keluar
+                            </span>
+                        @endif
+                    </td>
+
+                    <td class="px-6 py-4">
+                        {{ $transaksi->jumlah }}
+                    </td>
+
+                    <td class="px-6 py-4">
+                        {{ $transaksi->keterangan }}
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5" class="text-center py-6 text-slate-500">
+                        Belum ada data transaksi.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>`
