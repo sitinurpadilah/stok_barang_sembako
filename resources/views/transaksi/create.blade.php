@@ -25,7 +25,7 @@
             </div>
         </div>
         <nav class="flex flex-col gap-2">
-            <a href="{{ url('/dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
+            <a href="{{ url(session('role') === 'staff' ? '/staff-dashboard' : '/dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">dashboard</span>
                 Dashboard
             </a>
@@ -33,6 +33,7 @@
                 <span class="material-symbols-outlined">inventory_2</span>
                 Products
             </a>
+            @if(session('role') === 'admin')
             <a href="{{ url('/categories') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">category</span>
                 Categories
@@ -41,10 +42,12 @@
                 <span class="material-symbols-outlined">local_shipping</span>
                 Suppliers
             </a>
+            @endif
             <a href="{{ url('/stock') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-emerald-50 text-emerald-700 font-semibold">
                 <span class="material-symbols-outlined">swap_horiz</span>
                 Stock In/Out
             </a>
+            @if(session('role') === 'admin')
             <a href="{{ url('/reports') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">assessment</span>
                 Reports
@@ -53,6 +56,7 @@
                 <span class="material-symbols-outlined">group</span>
                 User Management
             </a>
+            @endif
         </nav>
         <div class="mt-auto pt-6 border-t border-slate-200">
             <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50">

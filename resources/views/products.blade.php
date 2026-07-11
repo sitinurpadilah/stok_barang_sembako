@@ -42,6 +42,7 @@
                 <span class="material-symbols-outlined">inventory_2</span>
                 Products
             </a>
+            @if(session('role') === 'admin')
             <a href="{{ url('/categories') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">category</span>
                 Categories
@@ -50,10 +51,12 @@
                 <span class="material-symbols-outlined">local_shipping</span>
                 Suppliers
             </a>
+            @endif
             <a href="{{ url('/stock') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">swap_horiz</span>
                 Stock In/Out
             </a>
+            @if(session('role') === 'admin')
             <a href="{{ url('/reports') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">assessment</span>
                 Reports
@@ -62,6 +65,7 @@
                 <span class="material-symbols-outlined">group</span>
                 User Management
             </a>
+            @endif
         </nav>
         <div class="mt-auto pt-6 border-t border-slate-200">
             <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50">
@@ -95,10 +99,12 @@
                     <h1 class="text-3xl font-bold text-slate-900">Product Inventory</h1>
                     <p class="mt-2 text-slate-500">Manage your fresh stock, monitor levels, and update supplier details.</p>
                 </div>
+                @if(session('role') === 'admin')
                 <a href="{{ route('barang.create') }}" class="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3 text-white font-semibold hover:bg-emerald-700 transition">
                     <span class="material-symbols-outlined">add</span>
                     Add New Product
                 </a>
+                @endif
             </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div class="bento-card p-5">
@@ -187,7 +193,11 @@
                                     <td class="px-6 py-5 text-slate-900">Rp {{ number_format($barang->harga, 0, ',', '.') }}</td>
                                     <td class="px-6 py-5"><span class="font-semibold text-slate-900">{{ $barang->stok }}</span></td>
                                     <td class="px-6 py-5 text-right">
-                                        <a href="{{ route('barang.edit', $barang) }}" class="rounded-2xl bg-slate-100 px-3 py-2 text-slate-700 hover:bg-slate-200 transition">Edit</a>
+                                        @if(session('role') === 'admin')
+                                            <a href="{{ route('barang.edit', $barang) }}" class="rounded-2xl bg-slate-100 px-3 py-2 text-slate-700 hover:bg-slate-200 transition">Edit</a>
+                                        @else
+                                            <a href="{{ url('/stock') }}" class="rounded-2xl bg-slate-100 px-3 py-2 text-slate-700 hover:bg-slate-200 transition">Stock</a>
+                                        @endif
                                     </td>
                                 </tr>
                             @empty

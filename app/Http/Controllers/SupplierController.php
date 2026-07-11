@@ -7,10 +7,24 @@ use Illuminate\Http\Request;
 
 class SupplierController extends Controller
 {
-    public function index()
+    protected function authorizeAdmin()
     {
         if (!session()->has('logged_in') || session('logged_in') !== true) {
             return redirect('/login');
+        }
+
+        if (session('role') !== 'admin') {
+            return redirect('/staff-dashboard')->with('error', 'Hanya admin yang bisa mengakses halaman supplier.');
+        }
+
+        return null;
+    }
+
+    public function index()
+    {
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         $suppliers = Supplier::all();
@@ -23,8 +37,9 @@ class SupplierController extends Controller
 
     public function create()
     {
-        if (!session()->has('logged_in') || session('logged_in') !== true) {
-            return redirect('/login');
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         return view('suppliers.create');
@@ -32,8 +47,9 @@ class SupplierController extends Controller
 
     public function store(Request $request)
     {
-        if (!session()->has('logged_in') || session('logged_in') !== true) {
-            return redirect('/login');
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         $request->validate([
@@ -50,8 +66,9 @@ class SupplierController extends Controller
 
     public function edit(Supplier $supplier)
     {
-        if (!session()->has('logged_in') || session('logged_in') !== true) {
-            return redirect('/login');
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         return view('suppliers.edit', compact('supplier'));
@@ -59,8 +76,9 @@ class SupplierController extends Controller
 
     public function update(Request $request, Supplier $supplier)
     {
-        if (!session()->has('logged_in') || session('logged_in') !== true) {
-            return redirect('/login');
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         $request->validate([
@@ -77,8 +95,9 @@ class SupplierController extends Controller
 
     public function destroy(Supplier $supplier)
     {
-        if (!session()->has('logged_in') || session('logged_in') !== true) {
-            return redirect('/login');
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         $supplier->delete();

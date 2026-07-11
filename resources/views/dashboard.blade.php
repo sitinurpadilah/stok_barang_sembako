@@ -44,10 +44,7 @@
                     <span class="material-symbols-outlined">local_shipping</span>
                     Suppliers
                 </a>
-                <a href="{{ url('/stock') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700">
-                    <span class="material-symbols-outlined">swap_horiz</span>
-                    Stock In/Out
-                </a>
+                <!-- Stock In/Out intentionally removed for admin menu (handled by staff) -->
                 <a href="{{ url('/reports') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700">
                     <span class="material-symbols-outlined">assessment</span>
                     Reports

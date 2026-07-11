@@ -17,8 +17,9 @@ class TransaksiController extends Controller
         $transaksis = Transaksi::with('barang')->latest()->get();
         $stockIn = Transaksi::where('jenis_transaksi', 'masuk')->sum('jumlah');
         $stockOut = Transaksi::where('jenis_transaksi', 'keluar')->sum('jumlah');
+        $barangs = \App\Models\Barang::all();
 
-        return view('transaksi.index', compact('transaksis', 'stockIn', 'stockOut'));
+        return view('transaksi.index', compact('transaksis', 'stockIn', 'stockOut', 'barangs'));
     }
 
     public function create()

@@ -72,7 +72,23 @@ class HalamanController extends Controller
             return redirect('/dashboard');
         }
 
-        return view('staff');
+        $barangs = Barang::all();
+        $totalItemsProcessed = Transaksi::count();
+        $lowStockAlerts = Barang::where('stok', '<=', 10)->count();
+        $stockInToday = Transaksi::where('jenis_transaksi', 'masuk')->whereDate('tanggal', today())->sum('jumlah');
+        $stockOutToday = Transaksi::where('jenis_transaksi', 'keluar')->whereDate('tanggal', today())->sum('jumlah');
+        $recentTransaksis = Transaksi::with('barang')->latest()->take(5)->get();
+        $criticalItems = $barangs->where('stok', '<=', 10)->sortBy('stok')->take(3);
+
+        return view('staff', compact(
+            'barangs',
+            'totalItemsProcessed',
+            'lowStockAlerts',
+            'stockInToday',
+            'stockOutToday',
+            'recentTransaksis',
+            'criticalItems'
+        ));
     }
 
     public function products()
@@ -83,8 +99,8 @@ class HalamanController extends Controller
 
         $barangs = Barang::all();
         $totalSkus = $barangs->count();
-        $lowStockAlerts = $barangs->where('stok', '<=', 10)->count();
-        $outOfStock = $barangs->where('stok', 0)->count();
+        $lowStockAlerts = Barang::where('stok', '<=', 10)->count();
+        $outOfStock = Barang::where('stok', 0)->count();
         $inventoryValue = $barangs->sum(function ($item) {
             return $item->harga * $item->stok;
         });
@@ -94,11 +110,27 @@ class HalamanController extends Controller
 
     public function categories()
     {
+        if (!session()->has('logged_in') || session('logged_in') !== true) {
+            return redirect('/login');
+        }
+
+        if (session('role') !== 'admin') {
+            return redirect('/staff-dashboard')->with('error', 'Hanya admin yang bisa mengakses halaman kategori.');
+        }
+
         return redirect()->route('categories.index');
     }
 
     public function suppliers()
     {
+        if (!session()->has('logged_in') || session('logged_in') !== true) {
+            return redirect('/login');
+        }
+
+        if (session('role') !== 'admin') {
+            return redirect('/staff-dashboard')->with('error', 'Hanya admin yang bisa mengakses halaman supplier.');
+        }
+
         return redirect()->route('suppliers.index');
     }
 
@@ -111,6 +143,10 @@ class HalamanController extends Controller
     {
         if (!session()->has('logged_in') || session('logged_in') !== true) {
             return redirect('/login');
+        }
+
+        if (session('role') !== 'admin') {
+            return redirect('/staff-dashboard')->with('error', 'Hanya admin yang bisa melihat laporan.');
         }
 
         $inventoryValue = Barang::all()->sum(function ($item) {
@@ -128,6 +164,10 @@ class HalamanController extends Controller
     {
         if (!session()->has('logged_in') || session('logged_in') !== true) {
             return redirect('/login');
+        }
+
+        if (session('role') !== 'admin') {
+            return redirect('/staff-dashboard')->with('error', 'Hanya admin yang bisa mengakses manajemen user.');
         }
 
         return view('users');

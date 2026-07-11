@@ -7,10 +7,24 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    public function index()
+    protected function authorizeAdmin()
     {
         if (!session()->has('logged_in') || session('logged_in') !== true) {
             return redirect('/login');
+        }
+
+        if (session('role') !== 'admin') {
+            return redirect('/staff-dashboard')->with('error', 'Hanya admin yang bisa mengakses halaman kategori.');
+        }
+
+        return null;
+    }
+
+    public function index()
+    {
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         $categories = Category::withCount('barangs')->get();
@@ -23,8 +37,9 @@ class CategoryController extends Controller
 
     public function create()
     {
-        if (!session()->has('logged_in') || session('logged_in') !== true) {
-            return redirect('/login');
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         return view('categories.create');
@@ -32,8 +47,9 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
-        if (!session()->has('logged_in') || session('logged_in') !== true) {
-            return redirect('/login');
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         $request->validate([
@@ -49,8 +65,9 @@ class CategoryController extends Controller
 
     public function edit(Category $category)
     {
-        if (!session()->has('logged_in') || session('logged_in') !== true) {
-            return redirect('/login');
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         return view('categories.edit', compact('category'));
@@ -58,8 +75,9 @@ class CategoryController extends Controller
 
     public function update(Request $request, Category $category)
     {
-        if (!session()->has('logged_in') || session('logged_in') !== true) {
-            return redirect('/login');
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         $request->validate([
@@ -75,8 +93,9 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
-        if (!session()->has('logged_in') || session('logged_in') !== true) {
-            return redirect('/login');
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
         }
 
         $category->delete();

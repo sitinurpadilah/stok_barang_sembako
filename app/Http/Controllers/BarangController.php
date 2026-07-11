@@ -10,6 +10,19 @@ use Illuminate\Support\Facades\Storage;
  
 class BarangController extends Controller 
 { 
+    protected function authorizeAdmin()
+    {
+        if (!session()->has('logged_in') || session('logged_in') !== true) {
+            return redirect('/login');
+        }
+
+        if (session('role') !== 'admin') {
+            return redirect('/staff-dashboard')->with('error', 'Hanya admin yang bisa mengelola data barang.');
+        }
+
+        return null;
+    }
+
     public function index() 
     { 
         $barangs = Barang::with(['category', 'supplier'])->get(); 
@@ -18,6 +31,11 @@ class BarangController extends Controller
  
     public function create() 
     { 
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
+        }
+
         return view('barang.create', [
             'kodeBarang' => $this->generateKodeBarang(),
             'categories' => Category::where('status', 'active')->get(),
@@ -39,6 +57,11 @@ class BarangController extends Controller
 
     public function store(Request $request)
     {
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
+        }
+
         $request->validate([
             'kode_barang' => 'required|unique:barangs',
             'nama' => 'required',
@@ -76,6 +99,11 @@ class BarangController extends Controller
  
     public function edit(Barang $barang) 
     { 
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
+        }
+
         return view('barang.edit', [
             'barang' => $barang,
             'categories' => Category::where('status', 'active')->get(),
@@ -85,6 +113,11 @@ class BarangController extends Controller
  
     public function update(Request $request, Barang $barang) 
     { 
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
+        }
+
         $request->validate([ 
             'kode_barang' => 'required|unique:barangs,kode_barang,'.$barang->id, 
             'nama' => 'required', 
@@ -117,6 +150,11 @@ $data = $request->except('gambar');
  
     public function destroy(Barang $barang) 
     { 
+        $redirect = $this->authorizeAdmin();
+        if ($redirect) {
+            return $redirect;
+        }
+
         if ($barang->gambar) { 
             Storage::delete('public/barang/'.$barang->gambar); 
         } 
