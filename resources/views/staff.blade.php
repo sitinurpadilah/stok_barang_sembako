@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FreshStock | Staff Dashboard</title>
+    <title>FreshStock | Dasbor Staf</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
@@ -29,33 +29,33 @@
         <nav class="flex flex-col gap-2">
             <a href="{{ url('/staff-dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-emerald-50 text-emerald-700 font-semibold">
                 <span class="material-symbols-outlined">dashboard</span>
-                Dashboard
+                Dasbor
             </a>
             <a href="{{ url('/products') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">inventory_2</span>
-                Product List
+                Daftar Produk
             </a>
             <a href="{{ url('/stock') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">swap_horiz</span>
-                Stock In/Out
+                Stok Masuk/Keluar
             </a>
         </nav>
         <div class="mt-auto pt-6 border-t border-slate-200">
             <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50">
                 <div class="w-11 h-11 rounded-full bg-slate-200"></div>
                 <div>
-                    <p class="font-semibold">Staff</p>
-                    <p class="text-xs text-slate-500">Warehouse Team</p>
+                    <p class="font-semibold">Staf</p>
+                    <p class="text-xs text-slate-500">Tim Gudang</p>
                 </div>
             </div>
-            <a href="{{ url('/logout') }}" class="mt-4 inline-flex items-center justify-center w-full rounded-2xl bg-rose-600 px-4 py-3 text-white font-semibold hover:bg-rose-700 transition">Logout</a>
+            <a href="{{ url('/logout') }}" class="mt-4 inline-flex items-center justify-center w-full rounded-2xl bg-rose-600 px-4 py-3 text-white font-semibold hover:bg-rose-700 transition">Keluar</a>
         </div>
     </aside>
     <main class="ml-[260px] flex-1 min-h-screen">
         <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between gap-4">
             <div class="relative w-full max-w-xl">
                 <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">search</span>
-                <input class="w-full rounded-full border border-slate-200 bg-slate-50 py-3 pl-12 pr-4 text-sm text-slate-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-200 outline-none" placeholder="Product lookup (Name, SKU, or Barcode)..." />
+                <input class="w-full rounded-full border border-slate-200 bg-slate-50 py-3 pl-12 pr-4 text-sm text-slate-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-200 outline-none" placeholder="Pencarian Produk (Nama, SKU, atau Barcode)..." />
             </div>
             <div class="flex items-center gap-3">
                 <button class="w-11 h-11 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
@@ -69,7 +69,7 @@
         <div class="px-8 py-8 space-y-8">
             <section class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold text-slate-900">Staff Dashboard</h1>
+                    <h1 class="text-3xl font-bold text-slate-900">Dasbor Staf</h1>
                     <p class="mt-2 text-slate-500">Ringkasan stok hari ini berdasarkan data transaksi terbaru.</p>
                 </div>
                 <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 inline-flex items-center gap-2 text-sm text-slate-600">
@@ -82,14 +82,14 @@
                     <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4">
                         <span class="material-symbols-outlined">add_circle</span>
                     </div>
-                    <h2 class="font-semibold text-slate-900">Stock In Hari Ini</h2>
+                    <h2 class="font-semibold text-slate-900">Stok Masuk Hari Ini</h2>
                     <p class="mt-2 text-sm text-slate-500">{{ $stockInToday }} unit tercatat</p>
                 </div>
                 <div class="bento-card xl:col-span-2 p-6 flex flex-col items-center text-center">
                     <div class="w-16 h-16 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center mb-4">
                         <span class="material-symbols-outlined">remove_circle</span>
                     </div>
-                    <h2 class="font-semibold text-slate-900">Stock Out Hari Ini</h2>
+                    <h2 class="font-semibold text-slate-900">Stok Keluar Hari Ini</h2>
                     <p class="mt-2 text-sm text-slate-500">{{ $stockOutToday }} unit tercatat</p>
                 </div>
                 <div class="bento-card xl:col-span-2 p-6 bg-emerald-950 text-white">
@@ -106,17 +106,17 @@
             </section>
             <section class="grid gap-4 lg:grid-cols-3">
                 <div class="bento-card p-6">
-                    <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Total Items Processed</p>
+                    <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Total Item Diproses</p>
                     <h2 class="mt-4 text-3xl font-semibold text-slate-900">{{ $totalItemsProcessed }}</h2>
                     <p class="mt-2 text-sm text-emerald-600">Jumlah transaksi tercatat</p>
                 </div>
                 <div class="bento-card p-6">
-                    <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Low Stock Alerts</p>
+                    <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Peringatan Stok Rendah</p>
                     <h2 class="mt-4 text-3xl font-semibold text-slate-900">{{ $lowStockAlerts }}</h2>
                     <p class="mt-2 text-sm text-rose-600">Item dengan stok minim</p>
                 </div>
                 <div class="bento-card p-6">
-                    <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Today Movement</p>
+                    <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Pergerakan Hari Ini</p>
                     <h2 class="mt-4 text-3xl font-semibold text-slate-900">{{ $stockInToday }} / {{ $stockOutToday }}</h2>
                     <p class="mt-2 text-sm text-slate-500">Masuk / keluar hari ini</p>
                 </div>
@@ -124,8 +124,8 @@
             <section class="grid gap-4 lg:grid-cols-12">
                 <div class="lg:col-span-8 bento-card p-6">
                     <div class="flex items-center justify-between mb-6">
-                        <h2 class="font-semibold text-slate-900">Today's Activity</h2>
-                        <a href="{{ url('/stock') }}" class="text-emerald-700 text-sm font-semibold hover:underline">View History</a>
+                        <h2 class="font-semibold text-slate-900">Aktivitas Hari Ini</h2>
+                        <a href="{{ url('/stock') }}" class="text-emerald-700 text-sm font-semibold hover:underline">Lihat Riwayat</a>
                     </div>
                     <div class="space-y-4 overflow-y-auto custom-scrollbar max-h-[360px] pr-2">
                         @forelse($recentTransaksis as $transaksi)
@@ -138,7 +138,7 @@
                                     <p class="text-sm text-slate-500">{{ $transaksi->keterangan ?: 'Tanpa keterangan' }}</p>
                                 </div>
                                 <div class="text-right">
-                                    <span class="inline-flex rounded-full {{ $transaksi->jenis_transaksi === 'masuk' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }} px-3 py-1 text-xs">{{ $transaksi->jenis_transaksi === 'masuk' ? 'Stock In' : 'Stock Out' }}</span>
+                                    <span class="inline-flex rounded-full {{ $transaksi->jenis_transaksi === 'masuk' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }} px-3 py-1 text-xs">{{ $transaksi->jenis_transaksi === 'masuk' ? 'Stok Masuk' : 'Stok Keluar' }}</span>
                                     <p class="mt-2 font-semibold text-slate-900">{{ $transaksi->jenis_transaksi === 'masuk' ? '+' : '-' }}{{ $transaksi->jumlah }} Unit</p>
                                     <p class="text-[11px] text-slate-500">{{ $transaksi->tanggal ? $transaksi->tanggal->format('d M Y H:i') : '-' }}</p>
                                 </div>
@@ -150,9 +150,9 @@
                 </div>
                 <div class="lg:col-span-4 flex flex-col gap-4">
                     <div class="bento-card p-6">
-                        <div class="flex items-center gap-3 mb-4">
+                    <div class="flex items-center gap-3 mb-4">
                             <span class="material-symbols-outlined text-error">error</span>
-                            <h2 class="font-semibold text-slate-900">Critical Stock Alerts</h2>
+                            <h2 class="font-semibold text-slate-900">Peringatan Stok Kritis</h2>
                         </div>
                         <div class="space-y-3">
                             @forelse($criticalItems as $item)

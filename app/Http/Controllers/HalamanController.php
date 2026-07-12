@@ -402,22 +402,9 @@ class HalamanController extends Controller
 
         return $pdf->download('laporan_transaksi.pdf');
     }
-    public function users()
-    {
-        if (!session()->has('logged_in') || session('logged_in') !== true) {
-            return redirect('/login');
-        }
-
-        if (session('role') !== 'admin') {
-            return redirect('/staff-dashboard')->with('error', 'Hanya admin yang bisa mengakses manajemen user.');
-        }
-
-        return view('users');
-    }
-
     public function login()
-    {
-        if (session()->has('logged_in') && session('logged_in') === true) {
+{ 
+    if (!session()->has('logged_in') || session('logged_in') !== true) {
             if (session('role') === 'staff') {
                 return redirect('/staff-dashboard');
             }

@@ -27,31 +27,31 @@
         <nav class="flex flex-col gap-2">
             <a href="{{ url('/dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">dashboard</span>
-                Dashboard
+                Dasbor
             </a>
             <a href="{{ url('/products') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">inventory_2</span>
-                Products
+                Produk
             </a>
             <a href="{{ url('/categories') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">category</span>
-                Categories
+                Kategori
             </a>
             <a href="{{ url('/suppliers') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-emerald-50 text-emerald-700 font-semibold">
                 <span class="material-symbols-outlined">local_shipping</span>
-                Suppliers
+                Supplier
             </a>
             <a href="{{ url('/stock') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">swap_horiz</span>
-                Stock In/Out
+                Stok Masuk/Keluar
             </a>
             <a href="{{ url('/reports') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">assessment</span>
-                Reports
+                Laporan
             </a>
             <a href="{{ url('/users') }}" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
                 <span class="material-symbols-outlined">group</span>
-                User Management
+                Manajemen Pengguna
             </a>
         </nav>
         <div class="mt-auto pt-6 border-t border-slate-200">
@@ -59,10 +59,10 @@
                 <div class="w-11 h-11 rounded-full bg-slate-200"></div>
                 <div>
                     <p class="font-semibold">Admin</p>
-                    <p class="text-xs text-slate-500">Inventory Manager</p>
+                    <p class="text-xs text-slate-500">Manajer Inventaris</p>
                 </div>
             </div>
-            <a href="{{ url('/logout') }}" class="mt-4 inline-flex items-center justify-center w-full rounded-2xl bg-rose-600 px-4 py-3 text-white font-semibold hover:bg-rose-700 transition">Logout</a>
+            <a href="{{ url('/logout') }}" class="mt-4 inline-flex items-center justify-center w-full rounded-2xl bg-rose-600 px-4 py-3 text-white font-semibold hover:bg-rose-700 transition">Keluar</a>
         </div>
     </aside>
 
@@ -106,8 +106,8 @@
                     <label class="block">
                         <span class="text-sm font-semibold text-slate-700">Status</span>
                         <select name="status" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 focus:border-emerald-400 focus:outline-none">
-                            <option value="active" {{ old('status', $supplier->status) === 'active' ? 'selected' : '' }}>Active</option>
-                            <option value="inactive" {{ old('status', $supplier->status) === 'inactive' ? 'selected' : '' }}>Inactive</option>
+                            <option value="active" {{ old('status', $supplier->status) === 'active' ? 'selected' : '' }}>Aktif</option>
+                            <option value="inactive" {{ old('status', $supplier->status) === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>
                         </select>
                     </label>
                     <button type="submit" class="inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-6 py-3 text-white font-semibold hover:bg-emerald-700 transition">Perbarui Supplier</button>

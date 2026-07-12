@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Exports\UserExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class UserController extends Controller
 {
@@ -85,5 +88,23 @@ class UserController extends Controller
 
         return redirect()->route('users.index')
             ->with('success', 'User berhasil dihapus.');
+    }
+
+    public function exportExcel()
+    {
+        return Excel::download(
+            new UserExport(),
+            'laporan_pengguna_' . date('Ymd_His') . '.xlsx'
+        );
+    }
+
+    public function exportPdf()
+    {
+        $users = User::latest()->get();
+
+        $pdf = Pdf::loadView('pdf.users_report', compact('users'))
+                ->setPaper('A4', 'landscape');
+
+        return $pdf->download('laporan_pengguna_' . date('Ymd_His') . '.pdf');
     }
 }

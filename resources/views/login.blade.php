@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FreshStock | Unified Login</title>
+    <title>FreshStock | Masuk Terpadu</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -127,10 +127,10 @@
                     <span class="material-symbols-outlined text-primary text-[40px]" style="font-variation-settings: 'FILL' 1;">inventory_2</span>
                 </div>
                 <h1 class="font-display-lg text-display-lg text-primary tracking-tight">FreshStock</h1>
-                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Intelligent Inventory Management</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Manajemen Inventaris Cerdas</p>
             </div>
             <div class="mb-8">
-                <label class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-3 block text-center">Select Your Role</label>
+                <label class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-3 block text-center">Pilih Peran Anda</label>
                 <div class="bg-surface-container-low p-1.5 rounded-xl flex items-center">
                     <button class="flex-1 py-2.5 rounded-lg font-title-sm text-title-sm transition-all duration-200 role-active" id="role-admin" onclick="switchRole('admin')" type="button">Admin</button>
                     <button class="flex-1 py-2.5 rounded-lg font-title-sm text-title-sm transition-all duration-200 text-on-surface-variant hover:text-on-surface" id="role-staff" onclick="switchRole('staff')" type="button">Staff</button>
@@ -141,7 +141,7 @@
                 @csrf
                 <input type="hidden" name="role" id="role-field" value="admin" />
                 <div class="space-y-2">
-                    <label class="font-label-caps text-label-caps text-on-surface-variant block" for="identity">Email or Username</label>
+                    <label class="font-label-caps text-label-caps text-on-surface-variant block" for="identity">Email atau Username</label>
                     <div class="relative group">
                         <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">person</span>
                         <input id="identity" name="identity" type="text" placeholder="admin" value="{{ old('identity', 'admin') }}" class="w-full pl-12 pr-4 py-3 bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary/20 focus:bg-white transition-all text-body-base font-body-base text-on-surface placeholder:text-outline/60" />
@@ -149,8 +149,8 @@
                 </div>
                 <div class="space-y-2">
                     <div class="flex justify-between items-center">
-                        <label class="font-label-caps text-label-caps text-on-surface-variant block" for="password">Password</label>
-                        <a class="font-label-caps text-label-caps text-primary hover:underline" href="#">Forgot Password?</a>
+                        <label class="font-label-caps text-label-caps text-on-surface-variant block" for="password">Kata Sandi</label>
+                        <a class="font-label-caps text-label-caps text-primary hover:underline" href="#">Lupa Kata Sandi?</a>
                     </div>
                     <div class="relative group">
                         <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">lock</span>
@@ -169,10 +169,10 @@
                 </div>
                 <div class="flex items-center">
                     <input id="remember" type="checkbox" class="w-5 h-5 rounded border-outline text-primary focus:ring-primary/20 focus:ring-offset-0 cursor-pointer" />
-                    <label for="remember" class="ml-3 font-body-sm text-body-sm text-on-surface-variant cursor-pointer select-none">Remember this device for 30 days</label>
+                    <label for="remember" class="ml-3 font-body-sm text-body-sm text-on-surface-variant cursor-pointer select-none">Ingat perangkat ini selama 30 hari</label>
                 </div>
                 <button type="submit" class="w-full bg-primary-container text-on-primary font-title-sm text-title-sm py-4 rounded-xl flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all shadow-md">
-                    <span>Sign In to Dashboard</span>
+                    <span>Masuk ke Dasbor</span>
                     <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
                 </button>
             </form>
@@ -214,11 +214,11 @@
             </div>
             <div class="mt-10 pt-8 border-t border-surface-container-high text-center">
                 <p class="font-body-sm text-body-sm text-on-surface-variant">
-                    Don't have access? <a class="text-primary font-bold hover:underline" href="#">Contact System Admin</a>
+                    Tidak punya akses? <a class="text-primary font-bold hover:underline" href="#">Hubungi Admin Sistem</a>
                 </p>
                 <div class="flex justify-center gap-6 mt-6 opacity-40 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-300">
-                    <span class="font-label-caps text-label-caps">v2.4.0 Stable</span>
-                    <span class="font-label-caps text-label-caps flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">verified_user</span> Secure SSL</span>
+                    <span class="font-label-caps text-label-caps">v2.4.0 Stabil</span>
+                    <span class="font-label-caps text-label-caps flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">verified_user</span> SSL Aman</span>
                 </div>
             </div>
         </div>
@@ -228,8 +228,8 @@
                     <span class="material-symbols-outlined text-on-secondary-container text-[18px]">support_agent</span>
                 </div>
                 <div class="flex flex-col">
-                    <span class="font-label-caps text-[10px] text-on-surface-variant uppercase">Help Center</span>
-                    <span class="font-title-sm text-[13px]">Support</span>
+                    <span class="font-label-caps text-[10px] text-on-surface-variant uppercase">Pusat Bantuan</span>
+                    <span class="font-title-sm text-[13px]">Dukungan</span>
                 </div>
             </div>
             <div class="flex-1 bento-card rounded-xl p-4 flex items-center gap-3">
@@ -237,8 +237,8 @@
                     <span class="material-symbols-outlined text-primary text-[18px]">language</span>
                 </div>
                 <div class="flex flex-col">
-                    <span class="font-label-caps text-[10px] text-on-surface-variant uppercase">Region</span>
-                    <span class="font-title-sm text-[13px]">EN-US</span>
+                    <span class="font-label-caps text-[10px] text-on-surface-variant uppercase">Wilayah</span>
+                    <span class="font-title-sm text-[13px]">ID-ID</span>
                 </div>
             </div>
         </div>
@@ -260,14 +260,14 @@
                 adminBtn.classList.remove('text-on-surface-variant');
                 staffBtn.classList.remove('role-active');
                 staffBtn.classList.add('text-on-surface-variant');
-                submitBtnText.textContent = "Sign In to Admin Panel";
+                submitBtnText.textContent = "Masuk ke Panel Admin";
             } else {
                 roleField.value = 'staff';
                 staffBtn.classList.add('role-active');
                 staffBtn.classList.remove('text-on-surface-variant');
                 adminBtn.classList.remove('role-active');
                 adminBtn.classList.add('text-on-surface-variant');
-                submitBtnText.textContent = "Sign In as Staff";
+                submitBtnText.textContent = "Masuk sebagai Staf";
             }
         }
 
