@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Barang;
 use App\Models\Category;
 use App\Models\Supplier;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 use App\Exports\TransaksiExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Hash;
 class HalamanController extends Controller
 {
     public function index()
@@ -403,11 +405,13 @@ class HalamanController extends Controller
         return $pdf->download('laporan_transaksi.pdf');
     }
     public function login()
-{ 
-    if (!session()->has('logged_in') || session('logged_in') !== true) {
+    { 
+        if (session()->has('logged_in') && session('logged_in') === true) {
+
             if (session('role') === 'staff') {
                 return redirect('/staff-dashboard');
             }
+
             return redirect('/dashboard');
         }
 
@@ -426,37 +430,34 @@ class HalamanController extends Controller
         $password = $request->input('password');
         $role = $request->input('role');
 
-        if ($role === 'staff' && $identity === 'staff' && $password === 'staff123') {
+        $user = User::where('email', $identity)
+            ->orWhere('name', $identity)
+            ->first();
+
+        if (
+            $user &&
+            Hash::check($password, $user->password) &&
+            $user->role === $role &&
+            $user->status
+        ) {
+
             session([
                 'logged_in' => true,
-                'role' => 'staff',
-                'user' => 'staff',
+                'user'      => $user->name,
+                'email'     => $user->email,
+                'role'      => $user->role,
+                'user_id'   => $user->id,
             ]);
 
-            return redirect('/staff-dashboard');
+            return $user->role === 'admin'
+                ? redirect('/dashboard')
+                : redirect('/staff-dashboard');
         }
 
-        if ($role === 'admin' && $identity === 'dimas' && $password === 'dimas123') {
-            session([
-                'logged_in' => true,
-                'role' => 'admin',
-                'user' => 'dimas',
-            ]);
+        return back()
+            ->withInput()
+            ->with('error', 'Email/Username atau Password salah.');
 
-            return redirect('/dashboard');
-        }
-
-        if ($role === 'admin' && $identity === 'admin' && $password === 'admin123') {
-            session([
-                'logged_in' => true,
-                'role' => 'admin',
-                'user' => 'admin',
-            ]);
-
-            return redirect('/dashboard');
-        }
-
-        return back()->withInput()->with('error', 'Email atau password salah. Gunakan admin / admin123 atau staff / staff123 untuk login.');
     }
 
     public function logout()

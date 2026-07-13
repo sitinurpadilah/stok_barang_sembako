@@ -158,10 +158,12 @@
                                 <h2 class="text-xl font-semibold">Status Inventaris: Item Kritis</h2>
                                 <p class="text-sm text-slate-500">Produk yang mencapai batas minimum</p>
                             </div>
-                            <button class="inline-flex items-center gap-2 rounded-2xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 transition">
-                                <span class="material-symbols-outlined">file_download</span>
-                                Ekspor Laporan
-                            </button>
+                            <a href="{{ url('/reports') }}"
+                                class="inline-flex items-center gap-2 rounded-2xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 transition">
+
+                                    <span class="material-symbols-outlined">file_download</span>
+                                    Ekspor Laporan
+                            </a>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="min-w-full text-left divide-y divide-slate-200">

@@ -62,8 +62,13 @@
             <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50">
                 <div class="w-11 h-11 rounded-full bg-slate-200"></div>
                 <div>
-                    <p class="font-semibold">Admin</p>
-                    <p class="text-xs text-slate-500">Inventory Manager</p>
+                    <p class="font-semibold">
+                        {{ session('user') ?? 'Staff' }}
+                    </p>
+
+                    <p class="text-xs text-slate-500">
+                        Staff Gudang
+                    </p>
                 </div>
             </div>
             <a href="{{ url('/logout') }}" class="mt-4 inline-flex items-center justify-center w-full rounded-2xl bg-rose-600 px-4 py-3 text-white font-semibold hover:bg-rose-700 transition">Logout</a>

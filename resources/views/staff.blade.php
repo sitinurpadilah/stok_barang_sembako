@@ -44,8 +44,13 @@
             <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50">
                 <div class="w-11 h-11 rounded-full bg-slate-200"></div>
                 <div>
-                    <p class="font-semibold">Staf</p>
-                    <p class="text-xs text-slate-500">Tim Gudang</p>
+                    <p class="font-semibold">
+                        {{ session('user') ?? 'Staff' }}
+                    </p>
+
+                    <p class="text-xs text-slate-500">
+                        Staff Gudang
+                    </p>
                 </div>
             </div>
             <a href="{{ url('/logout') }}" class="mt-4 inline-flex items-center justify-center w-full rounded-2xl bg-rose-600 px-4 py-3 text-white font-semibold hover:bg-rose-700 transition">Keluar</a>
@@ -58,9 +63,56 @@
                 <input class="w-full rounded-full border border-slate-200 bg-slate-50 py-3 pl-12 pr-4 text-sm text-slate-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-200 outline-none" placeholder="Pencarian Produk (Nama, SKU, atau Barcode)..." />
             </div>
             <div class="flex items-center gap-3">
-                <button class="w-11 h-11 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                    <span class="material-symbols-outlined">notifications</span>
+                <button
+                    onclick="toggleNotification()"
+                    class="w-12 h-12 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center">
+                    <span class="material-symbols-outlined">
+                        notifications
+                    </span>
                 </button>
+
+                <div id="notificationDropdown"
+                    class="hidden absolute right-0 mt-3 w-96 bg-white rounded-2xl shadow-xl border border-slate-200 z-50">
+
+                    <div class="px-5 py-4 border-b">
+                        <h3 class="font-bold text-lg">
+                            Notifikasi
+                        </h3>
+                    </div>
+
+                    <div class="max-h-80 overflow-y-auto">
+
+                        @forelse($recentTransaksis as $transaksi)
+
+                            <div class="px-5 py-4 border-b hover:bg-slate-50">
+
+                                <p class="font-semibold">
+                                    {{ $transaksi->barang->nama }}
+                                </p>
+
+                                <p class="text-sm text-slate-500 mt-1">
+                                    {{ ucfirst($transaksi->jenis_transaksi) }}
+                                    {{ $transaksi->jumlah }} Unit
+                                </p>
+
+                                <p class="text-xs text-slate-400 mt-1">
+                                    {{ $transaksi->tanggal->format('d M Y H:i') }}
+                                </p>
+
+                            </div>
+
+                        @empty
+
+                            <div class="p-5 text-center text-slate-500">
+                                Tidak ada notifikasi.
+                            </div>
+
+                        @endforelse
+
+                    </div>
+
+                </div>
+
                 <button class="w-11 h-11 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                     <span class="material-symbols-outlined">settings</span>
                 </button>
@@ -98,8 +150,14 @@
                             <span class="material-symbols-outlined">person</span>
                         </div>
                         <div>
-                            <p class="text-sm uppercase tracking-[0.2em] text-slate-200">Alex Rivera</p>
-                            <p class="mt-1 font-semibold text-xl">Staff ID: #STR-4429</p>
+                            <p class="text-sm uppercase tracking-[0.2em] text-slate-200">
+                                {{ strtoupper(session('user') ?? 'Staff') }}
+                            </p>
+
+                            <p class="mt-1 font-semibold text-xl">
+                                Staff Gudang
+                            </p>
+
                         </div>
                     </div>
                 </div>
@@ -171,5 +229,27 @@
             </section>
         </div>
     </main>
+
+    <script>
+    function toggleNotification(){
+
+        document
+            .getElementById('notificationDropdown')
+            .classList
+            .toggle('hidden');
+
+    }
+
+    window.onclick = function(e){
+
+        if(!e.target.closest('.relative')){
+
+            document
+                .getElementById('notificationDropdown')
+                ?.classList
+                .add('hidden');
+        }
+    }
+    </script>
 </body>
 </html>
